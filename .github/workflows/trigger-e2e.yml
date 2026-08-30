@@ -1,8 +1,9 @@
-name: Trigger E2E Tests on Release
+name: Trigger E2E Tests on Release Branch
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - 'release/**'
 
 jobs:
   trigger-e2e:
@@ -12,16 +13,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.E2E_REPO_PAT }}
         run: |
-          TAG_NAME="${{ github.ref_name }}"
+          BRANCH_NAME="${{ github.ref_name }}"
           
-          if [[ $TAG_NAME != v* ]]; then
-            VERSION="v$TAG_NAME"
+          RAW_VERSION="${BRANCH_NAME#release/}"
+          
+          if [[ $RAW_VERSION != v* ]]; then
+            VERSION="v$RAW_VERSION"
           else
-            VERSION="$TAG_NAME"
+            VERSION="$RAW_VERSION"
           fi
           
           TARGET_BRANCH="feature/E2E-tests-for-version-$VERSION"
           
+          echo "Detectada nueva rama: $BRANCH_NAME"
           echo "Disparando pruebas en la rama E2E: $TARGET_BRANCH"
           
           gh workflow run e2e.yml \
