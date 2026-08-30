@@ -1,8 +1,9 @@
 name: Trigger E2E Tests on Release
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - 'release/**'
 
 jobs:
   trigger-e2e:
